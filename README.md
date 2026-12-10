@@ -20,7 +20,7 @@ paid for them is the game.
 - **New Miner** — type a name (returning to a saved name resumes that miner; death is permanent and the name is gone forever)
 - **Tap the miner** (or shake your phone) to dig tantalum
 - **Settings** — set your wage. The wage slider is a trap: more pay means a higher simulated iPhone price, and the original 2010 formula turns that into risk of death
-- **Shovel** ($1) — dig 5g per swing, with the Johannesburg-presentation artwork
+- **Shovel** ($5) — dig 5g per swing, with the Johannesburg-presentation artwork
 - **prices** — tin / tantalum / tungsten references, live gold, and your **exploitation rate**: the share of your mined value that was taken from you
 
 **Survival is a rhythm, not a speed.** A steady pace — about one dig every two
