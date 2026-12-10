@@ -1,28 +1,53 @@
-# iMine — web edition
+<div align="center">
+  <img src="img/imine_logo_small.png" alt="iMine" width="240">
+  <br><br>
+  <a href="https://baruchlab.github.io/imine-web/"><img src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20IN%20BROWSER-e00?style=for-the-badge" alt="Play iMine"></a>
+  <img src="https://img.shields.io/badge/license-Peer--Production%20License-black?style=for-the-badge" alt="License: Peer-Production License">
+  <img src="https://img.shields.io/badge/no%20build%20%C2%B7%20no%20server%20%C2%B7%20600%20KB-black?style=for-the-badge" alt="no build, no server, 600 KB">
+</div>
 
-> *"It is not possible to win at iMine, you can only survive as long as you can."*
+<br>
 
-Play a coltan miner in this restoration of the 2010 art-game about conflict
-minerals — running entirely in your browser. No install, no server, no accounts.
+![It is not possible to win at iMine](docs/banner.png)
 
-**Play:** https://baruchlab.github.io/imine-web/
+Play a coltan miner in this restoration of the 2010 art-game about **conflict
+minerals** — running entirely in your browser. No install, no server, no
+accounts. The minerals you dig go into the phone you are holding; what you are
+paid for them is the game.
 
 ## How to play
 
-- **New Miner** — type a name (returning to a saved name resumes that miner)
+- **New Miner** — type a name (returning to a saved name resumes that miner; death is permanent and the name is gone forever)
 - **Tap the miner** (or shake your phone) to dig tantalum
-- **Settings** — set your wage. More pay, more risk: the death curve is the
-  original 2010 formula, driven by a simulated iPhone price built from the
-  whole miner pool's labour
+- **Settings** — set your wage. The wage slider is a trap: more pay means a higher simulated iPhone price, and the original 2010 formula turns that into risk of death
 - **Shovel** ($1) — dig 5g per swing, with the Johannesburg-presentation artwork
-- **prices** — tin/tantalum/tungsten references, live gold, and the running
-  *exploitation rate*: your savings vs. the value of what you mined
-- Death is permanent — the name is gone forever, as on the original server
+- **prices** — tin / tantalum / tungsten references, live gold, and your **exploitation rate**: the share of your mined value that was taken from you
+
+**Survival is a rhythm, not a speed.** A steady pace — about one dig every two
+seconds, wage at $1 — holds the simulated iPhone near its real-world $400 price
+and your risk near the minimum (1.25% per sync). Hammering fast, or labouring
+slow, both kill you. Compliance is the only winning move; that is the point.
+
+## About the economy
+
+Every 8 digs, the game computes a simulated iPhone price from the labour of the
+whole miner pool (including 48 drifting "ghost miners" standing in for the
+original server's global database) and rolls your fate against the original
+bathtub-curve table — cheapest *and* most expensive worlds both mean more dead
+miners. The formulas are a faithful port of the recovered 2010 PHP
+(`cod_cot`, `iphone_price`, `fate`), with the shipped server bugs fixed and
+documented.
 
 ## Credits
 
-iMine is made by **Baruch Gottlieb**, **Horacio Gonzalez-Dieguez** & **Cocomoya**.
+iMine is made by **Baruch Gottlieb**, **Horacio González Diéguez** & **Cocomoya**.
 Supported by LABoral, Transnational Temps, vhplab, guifinet, Birdmovil;
-math help: Axel Hunstock, Juan Jose Pezzutti. 2026 restoration from the
-original APK and recovered server source; original economy formulas ported
-from the 2010 PHP. Peer-Production License (see LICENSE).
+math help: Axel Hunstock, Juan José Pezzutti.
+
+2026 restoration from the original PhoneGap APK and recovered server source
+(i-mine.org, SPIP). Shovel miner artwork from the Johannesburg presentation
+version.
+
+## License
+
+[Peer-Production License](LICENSE) — non-commercial, copyleft, attributed. Since 2012.
