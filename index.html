@@ -29,8 +29,7 @@
   button:active { background:#e00; color:#000; }
   input[type=text] { width:96%; padding:6px; background:#111; color:#eee; border:1px solid #777;
     font-size:16px; text-align:center; font-family:inherit; }
-  fieldset { margin:0 auto 12px; font-size:12px; color:#e00; border:none; text-align:center; }
-  legend { padding:0 6px; }
+  #name-label { font-size:12px; color:#e00; text-align:center; margin-bottom:8px; font-weight:normal; letter-spacing:0.5px; }
 
   .screen { position:absolute; inset:0; display:none; }
   .screen.active { display:block; }
@@ -134,10 +133,11 @@
     <h1 class="logo-small"><img alt="iMine" src="img/imine_logo_small.png"></h1>
     <div class="wrapper">
       <div id="about">iMine is not only a game, it is a project designed to help you get to know your phone as a product of human relationships. Where does your phone come from? What is it made of? What is the human story of the incredibly sophisticated piece of technology you are holding in your hand?</div>
-      <button id="btn-new">New Miner &mdash; 2010</button>
-      <button id="btn-new2">New Miner &mdash; survival</button>
+      <button id="btn-new">play i-mine (original-2011)</button>
+      <button id="btn-new2">play i-mine v2 (2026)</button>
       <button id="btn-continue" style="display:none">already mining!</button>
       <button id="btn-prices" type="button">mineral prices</button>
+      <a class="btn" href="economics.html" target="_blank" rel="noopener">game economics</a>
     </div>
     <img id="question" alt="about" title="about" src="img/interrogation_s.png">
   </div>
@@ -147,9 +147,8 @@
     <h1 class="logo-small"><img alt="iMine" src="img/imine_logo_small.png"></h1>
     <div class="wrapper" style="margin-top:26px">
       <form id="form-name">
-        <fieldset><legend>name</legend>
-          <input type="text" id="input-name" maxlength="24" autocomplete="off">
-        </fieldset>
+        <div id="name-label">name your miner</div>
+        <input type="text" id="input-name" maxlength="24" autocomplete="off">
         <input class="submit" type="submit" value="play">
         <button type="button" id="btn-back">Go Back</button>
       </form>

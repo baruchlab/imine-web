@@ -47,6 +47,9 @@ The game's economy is the argument. See Baruch Gottlieb's essay
 [The Materiality of Digital Utopias](docs/materiality-of-digital-utopias.md)
 (ISEA 2011, Istanbul): *"ethical values are inscribed in our hardware."*
 
+
+See also: [The Economics of iMine](docs/the-economics-of-imine.md) — the game's economy, its omissions, and the hardware of its own restoration (2026).
+
 ## Credits
 
 iMine is made by **Baruch Gottlieb**, **Horacio González Diéguez** & **Cocomoya**.
