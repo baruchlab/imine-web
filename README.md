@@ -8,7 +8,7 @@
 
 <br>
 
-It is not possible to win at iMine (docs/banner.png)
+It is not possible to win at iMine 
 
 Play a coltan miner in this restoration of the 2010 art-game about **conflict
 minerals** — running entirely in your browser. No install, no server, no
