@@ -120,6 +120,8 @@
   #tip { position:fixed; z-index:999; max-width:230px; background:#000; color:#e00; border:1px solid #e00;
     padding:6px 9px; font-size:11px; font-weight:normal; line-height:1.4; display:none; pointer-events:none;
     border-radius:4px; font-family:inherit; }
+  #about-thesis { margin-top:10px; font-size:10px; color:#b4b5b8; font-style:italic; text-align:center; line-height:1.6; font-weight:normal; }
+  #about-thesis a { color:#e00; }
 </style>
 </head>
 <body>
@@ -132,7 +134,8 @@
     <h1 class="logo-small"><img alt="iMine" src="img/imine_logo_small.png"></h1>
     <div class="wrapper">
       <div id="about">iMine is not only a game, it is a project designed to help you get to know your phone as a product of human relationships. Where does your phone come from? What is it made of? What is the human story of the incredibly sophisticated piece of technology you are holding in your hand?</div>
-      <button id="btn-new">New Miner</button>
+      <button id="btn-new">New Miner &mdash; 2010</button>
+      <button id="btn-new2">New Miner &mdash; survival</button>
       <button id="btn-continue" style="display:none">already mining!</button>
       <button id="btn-prices" type="button">mineral prices</button>
     </div>
@@ -163,6 +166,8 @@
       <div class="row" id="stat-wage"><h2 data-tip="Your demanded wage. Higher wages raise the simulated iPhone price - and your risk of death">Wage</h2><span class="data">$1.00/hr</span></div>
       <div class="row" id="stat-savings"><h2 data-tip="What you have actually been paid, minus theft">Savings</h2><span class="data">$0</span></div>
       <div class="row" id="stat-risk"><h2 data-tip="Your chance of death at the next dig-sync - the original 2010 formula. A steady pace (about 1 dig every 2 seconds) at wage $1 is safest; hammering fast or idling slow both raise the risk">Risk of death</h2><span class="data">2%</span></div>
+      <div class="row" id="stat-price" style="display:none"><h2 data-tip="What the trader pays per kg today - a fraction of the reference price, and it swings daily">Price</h2><span class="data">$26/kg</span></div>
+      <div class="row" id="stat-day" style="display:none"><h2 data-tip="Game time. When the counter hits zero you must pay for food and necessities - miss and you grow weaker">Day</h2><span class="data"></span></div>
     </div>
     <div id="miner-mineral"><img alt="Tantalum pile" src="img/mineral.png"></div>
     <div id="soldier-img"><img alt="" src="img/soldier1.png"></div>
@@ -215,6 +220,8 @@
     <h1 class="logo-small"><img alt="iMine" src="img/imine_logo_small.png"></h1>
     <div class="wrapper" style="margin-top:12px">
       <div id="about-quote">&quot;It is not possible to win at iMine, you can only survive as long as you can.&quot;</div>
+      <div id="about-thesis">&quot;Ethical values are inscribed in our hardware.&quot;<br>
+        &mdash; <a href="materiality.html" target="_blank" rel="noopener">The Materiality of Digital Utopias</a>, ISEA 2011</div>
       <div id="about-credits">
         <b>iMine</b> is made by <b>Baruch Gottlieb</b>, <b>Horacio Gonz&aacute;lez Di&eacute;guez</b> &amp; <b>Cocomoya</b>.<br>
         Supported by LABoral, Transnational Temps, vhplab, guifinet, Birdmovil; extra math help from Axel Hunstock and Juan Jos&eacute; Pezzutti.<br><br>
@@ -337,9 +344,11 @@ function startGame(saved){
     tmp_avg_wage: 0, recent_digs: 0, recent_avg_gametime: 0,
     attr1: 1, attr2: 1, shovel: false,
     date_birth: Date.now(), date_dig: Date.now(), value_digs: 0, last_sync_digs: 0,
-    my_recent_eff: 0.5, my_eff: 10
+    my_recent_eff: 0.5, my_eff: 10, mode: 'v1',
+    day: 1, day_time: 0, world_price: 26, malnourish: 0
   };
   state.shovel = !!state.shovel;
+  initMode();
   if(!state.date_birth){   // migrate saves made by earlier versions of this restoration
     state.date_birth = (state.saved_at || Date.now()) - (state.gametime || 0) * 1000;
     state.date_dig = state.saved_at || Date.now();
@@ -439,6 +448,12 @@ function stopLoop(){ if(tick){ clearInterval(tick); tick = null; } }
 function onTick(){
   if(!state) return;
   state.gametime++;
+  if(state.mode==='v2'){
+    state.day_time++;
+    if(state.day_time >= V2.DAY_LEN){ endOfDay(); if(!state) return; }
+    updateHUD(); save();
+    return;
+  }
   state.recent_avg_gametime++;
   state.tmp_avg_wage += state.wwage / K_PAYDAY;   // running average, as in the original
   if(state.recent_avg_gametime > K_PAYDAY){
@@ -471,7 +486,9 @@ function payday(){
 
 function dig(){
   if(!state) return;
-  state.digs += digsPerDig();
+  var prod = productivity();
+  if(state.mode==='v2' && prod<=0){ flashHint("You are too weak to dig. You need food."); return; }
+  state.digs += digsPerDig() * prod;
   state.recent_digs++;
   sndClink(); buzz(25);
   // swing animation
@@ -481,7 +498,7 @@ function dig(){
   // every 8 digs: the original diging.php sync
   if(state.recent_digs >= K_DIGS){
     state.recent_digs = 0;
-    syncDig();
+    if(state.mode==='v2'){ syncDigV2(); } else { syncDig(); }
     if(!state) return;   // died this sync
   }
   // the tantalum pile grows as you dig
@@ -509,12 +526,24 @@ function updateHUD(){
   $("stat-value").innerHTML = 'value mined <b>' + fmtMoney(mv) + '</b>';
   var taken = (mv > 0) ? Math.min(100, Math.max(0, (1 - state.savings / mv) * 100)) : 100;
   $("stat-rate").innerHTML = 'exploitation rate <b>' + taken.toFixed(1) + '%</b> taken';
-  $("stat-wage").querySelector(".data").textContent = "$" + state.wwage.toFixed(2) + "/hr";
+  var v2m = state.mode==='v2';
+  $("stat-wage").querySelector("h2").textContent = v2m ? "Ask" : "Wage";
+  $("stat-risk").querySelector("h2").textContent = v2m ? "Collapse risk" : "Risk of death";
+  $("stat-price").style.display = v2m ? "block" : "none";
+  $("stat-day").style.display = v2m ? "block" : "none";
+  $("stat-wage").querySelector(".data").textContent = v2m ? ask().toFixed(2) + "x" : "$" + state.wwage.toFixed(2) + "/hr";
+  if(v2m){
+    var left = Math.max(0, V2.DAY_LEN - state.day_time);
+    var mm = Math.floor(left/60), ss = left%60;
+    var weak = (state.malnourish>0) ? " | " + Math.round(productivity()*100) + "% strength" : "";
+    $("stat-day").querySelector(".data").textContent = "Day " + state.day + weak + " | food in " + mm + ":" + (ss<10?"0":"") + ss;
+    $("stat-price").querySelector(".data").textContent = "$" + state.world_price + "/kg";
+  }
   $("stat-savings").querySelector(".data").textContent = fmtMoney(state.savings);
-  var self = selfRisk();
-  $("stat-risk").querySelector(".data").textContent = self.cod_cot.cod.toFixed(1) + "%";
+  var riskVal = state.mode==='v2' ? collapseRisk() : selfRisk().cod_cot.cod;
+  $("stat-risk").querySelector(".data").textContent = riskVal.toFixed(1) + "%";
   // soldier closes in as YOUR risk grows (original returned self_cod for exactly this)
-  var cod = self.cod_cot.cod;
+  var cod = riskVal;
   var s = $("soldier-img");
   s.style.top  = (30 - cod*0.12) + "px";
   s.style.left = (0 - cod*0.5) + "px";
@@ -533,15 +562,77 @@ function flashHint(msg){
 
 /* ---------- wage settings ---------- */
 function openWage(){
-  $("wage-range").value = state.wwage;
+  var r = $("wage-range");
+  if(state.mode==='v2'){ r.min=1; r.max=2; r.step=0.05; r.value=ask(); }
+  else { r.min=1; r.max=4; r.step=0.05; r.value=state.wwage; }
   updateWageUI();
   $("wage-overlay").classList.add("active");
 }
 function updateWageUI(){
-  var v = parseFloat($("wage-range").value);
-  $("wage-fill").style.width = ((v - 1) / 3 * 100) + "%";
-  $("wage-val").textContent = "$" + v.toFixed(2) + "/hr";
+  var r = $("wage-range");
+  var v = parseFloat(r.value);
+  $("wage-fill").style.width = ((v - 1) / (parseFloat(r.max) - 1) * 100) + "%";
+  $("wage-val").textContent = (state && state.mode==='v2') ? v.toFixed(2) + "x ask" : "$" + v.toFixed(2) + "/hr";
   if(state){ state.wwage = v; updateHUD(); }
+}
+
+/* ---------- iMine v2: survival economy ----------
+   Piece-rate pay at an exploitative, volatile daily price; food bill every game-day;
+   missed bills erode productivity (malnourishment) until you can no longer work, then die.
+   The ask slider (1-2x) raises both income and the soldiers' tax - asymmetrically. */
+var V2 = { DAY_LEN: 300, FOOD: 2.00, TAX_MIN: 0.50, TAX_MAX: 1.50,
+           FRAC: 0.20, SWING: 0.6, MISS: 0.34, RECOVER: 0.50,
+           COLLAPSE_BASE: 0.5, COLLAPSE_CAP: 15 };
+function initMode(){
+  state.mode = state.mode || 'v1';
+  if(state.mode === 'v2'){
+    if(!state.day){ state.day = 1; state.day_time = 0; }
+    if(state.world_price == null) state.world_price = newDayPrice();
+    if(state.malnourish == null) state.malnourish = 0;
+  }
+}
+function poolActivity(){
+  var pool = loadPool(), s = 0;
+  for(var i=0;i<pool.length;i++) s += pool[i].recent_eff;
+  return clamp(s/pool.length/2, 0, 1);
+}
+function newDayPrice(){   // trader pays a fraction of reference; swings daily with pool-driven midpoint
+  var frac = V2.FRAC * (0.75 + 0.5*poolActivity());
+  return Math.max(5, Math.round(TA_PRICE * frac * (1 + (Math.random()*2-1)*V2.SWING)));
+}
+function ask(){ return (state && state.mode==='v2') ? clamp(state.wwage, 2, 1) : 1; }
+function productivity(){ return (state && state.mode==='v2') ? Math.max(0, 1-(state.malnourish||0)) : 1; }
+function collapseRisk(){ return Math.min(V2.COLLAPSE_CAP, V2.COLLAPSE_BASE + state.digs/150); }
+function syncDigV2(){
+  var grams = state.digs - (state.last_sync_digs||0);
+  var pay = grams/1000 * state.world_price * ask();
+  state.savings += pay;
+  state.last_sync_digs = state.digs;
+  state.date_dig = Date.now();
+  if(pay > 0.005){ sndCoin(); flashHint("Ore sold: " + grams.toFixed(1) + "g x $" + state.world_price + "/kg x" + ask().toFixed(2) + " = " + fmtMoney(pay)); }
+  updateHUD(); save();
+  if(fate(collapseRisk()) === 0) die();
+}
+function endOfDay(){
+  state.day_time = 0;
+  var base_tax = V2.TAX_MIN + Math.random()*(V2.TAX_MAX - V2.TAX_MIN);
+  var due = V2.FOOD + base_tax * (1 + 2*(ask()-1));   // haggling raises tax faster than income
+  state.day++;
+  var msg;
+  if(state.savings >= due){
+    state.savings -= due;
+    state.malnourish = Math.max(0, (state.malnourish||0) - V2.RECOVER);
+    msg = "Day " + state.day + ": paid " + fmtMoney(due) + " for food and tax.";
+  } else {
+    state.savings = 0;   // they take what little you have
+    state.malnourish = (state.malnourish||0) + V2.MISS;
+    msg = "Day " + state.day + ": you could not eat. You are weaker.";
+    if(state.malnourish >= 1){ die(); return; }
+  }
+  state.world_price = newDayPrice();
+  sndRob(); buzz([80,50,80]);
+  flashHint(msg + " New price: $" + state.world_price + "/kg");
+  updateHUD(); save();
 }
 
 /* ---------- mineral prices (the 1.0 feature: 3TG + live gold) ---------- */
@@ -568,6 +659,9 @@ function pricesBack(){
 }
 function renderPrices(){
   var rows = '';
+  if(state && state.mode==='v2'){
+    rows += '<tr><td>today\'s offer</td><td class="pnum">$'+state.world_price+' / kg</td><td class="pnote">'+Math.round(state.world_price/TA_PRICE*100)+'% of ref</td></tr>';
+  }
   MINERALS.forEach(function(m){
     var val = m.ref ? '$'+m.ref.toLocaleString()+' '+m.unit : '&hellip;';
     var note = m.ref ? 'reference' : 'live';
@@ -680,7 +774,9 @@ function enableShake(){
 }
 
 /* ---------- wiring ---------- */
-$("btn-new").addEventListener("click", showName);
+var pendingMode = 'v1';
+$("btn-new").addEventListener("click", function(){ pendingMode='v1'; showName(); });
+$("btn-new2").addEventListener("click", function(){ pendingMode='v2'; showName(); });
 $("btn-continue").addEventListener("click", function(){ var s = loadLast(); if(s) startGame(JSON.parse(JSON.stringify(s))); });
 $("btn-back").addEventListener("click", showIntro);
 $("form-name").addEventListener("submit", function(e){
@@ -689,7 +785,7 @@ $("form-name").addEventListener("submit", function(e){
   if(!n){ flashHintIntro(); return; }
   var existing = loadMiner(n);
   if(existing){ startGame(JSON.parse(JSON.stringify(existing))); return; }   // returning miner resumes
-  startGame(null); state.name = n; $("miner-name").textContent = n; save();
+  startGame(null); state.name = n; state.mode = pendingMode; $("miner-name").textContent = n; initMode(); updateHUD(); save();
 });
 function flashHintIntro(){
   var a = $("about"); var old = a.textContent;
